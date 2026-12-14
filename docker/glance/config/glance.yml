@@ -1,0 +1,67 @@
+# Configuration de Glance. Les identifiants AdGuard sont lus depuis le .env (non versionné).
+# Adresses anonymisées.
+pages:
+  - name: Accueil
+    columns:
+      - size: small
+        widgets:
+          - type: clock
+            hour-format: 24h
+            timezones:
+              - timezone: Europe/Paris
+                label: Paris
+          - type: calendar
+            first-day-of-week: monday
+          - type: dns-stats
+            service: adguard
+            url: http://10.42.20.2:80
+            username: ${ADGUARD_USER}
+            password: ${ADGUARD_PASSWORD}
+
+      - size: full
+        widgets:
+          - type: monitor
+            title: Services
+            cache: 1m
+            sites:
+              - title: Jellyfin
+                url: http://10.42.20.30:8096
+                icon: di:jellyfin
+              - title: Seerr
+                url: http://10.42.20.30:5055
+                icon: di:jellyseerr
+              - title: Sonarr
+                url: http://10.42.20.30:8989
+                icon: di:sonarr
+              - title: Radarr
+                url: http://10.42.20.30:7878
+                icon: di:radarr
+              - title: Prowlarr
+                url: http://10.42.20.30:9696
+                icon: di:prowlarr
+              - title: qBittorrent
+                url: http://10.42.20.30:8080
+                icon: di:qbittorrent
+              - title: AdGuard Home
+                url: http://10.42.20.2
+                icon: di:adguard-home
+              - title: Vaultwarden
+                url: http://10.42.20.40:8080
+                icon: di:vaultwarden
+          - type: search
+            search-engine: duckduckgo
+            new-tab: true
+            autofocus: true
+
+      - size: small
+        widgets:
+          - type: bookmarks
+            groups:
+              - title: Mon homelab
+                links:
+                  - title: Jellyfin
+                    url: https://jellyfin.lan
+                  - title: Seerr
+                    url: https://seerr.lan
+                  - title: Vaultwarden
+                    url: https://vault.lan

@@ -1,0 +1,84 @@
+# VM "media" : pile média derrière un VPN (gluetun).
+# Les adresses sont anonymisées (10.42.x.x). Les secrets sont dans .env (non versionné).
+services:
+  gluetun:
+    image: qmcgaw/gluetun            # conseil : épingler une version plutôt que latest
+    cap_add: [NET_ADMIN]
+    devices: [/dev/net/tun:/dev/net/tun]
+    env_file: .env                   # fournisseur VPN et clé WireGuard : voir .env.example
+    environment:
+      - FIREWALL_INPUT_PORTS=8080    # le pare-feu de gluetun bloque tout le reste en entrée
+      - FIREWALL_OUTBOUND_SUBNETS=10.42.30.110/32,10.42.20.50/32,10.42.20.4/32  # poste admin, Glance, routeur Tailscale
+    ports:
+      - 8080:8080   # interface web de qBittorrent
+    restart: unless-stopped
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent
+    network_mode: "service:gluetun"  # tout le trafic passe par le VPN
+    depends_on: [gluetun]
+    environment: [PUID=1000, PGID=1000, TZ=Europe/Paris, WEBUI_PORT=8080]
+    volumes: [./qbittorrent:/config, /srv/data:/data]
+    restart: unless-stopped
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr
+    environment: [PUID=1000, PGID=1000, TZ=Europe/Paris]
+    volumes: [./prowlarr:/config]
+    ports: ["9696:9696"]
+    restart: unless-stopped
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr
+    environment: [PUID=1000, PGID=1000, TZ=Europe/Paris]
+    volumes: [./sonarr:/config, /srv/data:/data]
+    ports: ["8989:8989"]
+    restart: unless-stopped
+
+  radarr:
+    image: lscr.io/linuxserver/radarr
+    environment: [PUID=1000, PGID=1000, TZ=Europe/Paris]
+    volumes: [./radarr:/config, /srv/data:/data]
+    ports: ["7878:7878"]
+    restart: unless-stopped
+
+  jellyfin:
+    image: lscr.io/linuxserver/jellyfin
+    environment: [PUID=1000, PGID=1000, TZ=Europe/Paris]
+    volumes: [./jellyfin:/config, /srv/data/media:/data/media:ro]  # médias en lecture seule
+    ports: ["8096:8096"]
+    restart: unless-stopped
+
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: seerr
+    init: true
+    environment:
+      - TZ=Europe/Paris
+      - LOG_LEVEL=info
+    ports:
+      - 5055:5055
+    volumes:
+      - ./app/seerr:/app/config
+    restart: unless-stopped
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/status || exit 1
+      start_period: 20s
+      timeout: 3s
+      interval: 15s
+      retries: 3
+
+  librespeed:
+    image: lscr.io/linuxserver/librespeed:latest
+    container_name: librespeed
+    restart: unless-stopped
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Europe/Paris
+      - PASSWORD=${LIBRESPEED_PASSWORD}   # défini dans .env
+      - DB_TYPE=sqlite
+    ports:
+      - 8766:80
+    volumes:
+      - ./app/librespeed:/config

@@ -1,0 +1,41 @@
+# LXC "caddy". Reverse proxy avec autorité interne (certificats auto-signés par Caddy).
+# Le certificat racine PUBLIC est servi sur http://ca.lan ; la clé privée de l'autorité reste sur Caddy.
+# Adresses anonymisées.
+{
+    local_certs
+}
+
+jellyfin.lan {
+    reverse_proxy 10.42.20.30:8096
+}
+sonarr.lan {
+    reverse_proxy 10.42.20.30:8989
+}
+radarr.lan {
+    reverse_proxy 10.42.20.30:7878
+}
+qbittorent.lan {
+    reverse_proxy 10.42.20.30:8080
+}
+adguard.lan {
+    reverse_proxy 10.42.20.2
+}
+prowlarr.lan {
+    reverse_proxy 10.42.20.30:9696
+}
+seerr.lan {
+    reverse_proxy 10.42.20.30:5055
+}
+http://ca.lan {
+    root * /srv/certs
+    file_server
+}
+proxmox.lan {
+    reverse_proxy 10.42.10.10:8006
+}
+vault.lan {
+    reverse_proxy 10.42.20.40:8080
+}
+glance.lan {
+    reverse_proxy 10.42.20.50:8080
+}

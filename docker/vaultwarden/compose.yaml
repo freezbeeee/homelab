@@ -1,0 +1,13 @@
+# LXC "vaultwarden" (Docker dans le conteneur). Adresses anonymisées.
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest   # conseil : épingler une version
+    container_name: vaultwarden
+    restart: unless-stopped
+    environment:
+      DOMAIN: "https://vault.lan"      # nom servi par Caddy (certificat de l'autorité interne)
+      SIGNUPS_ALLOWED: "false"         # inscriptions fermées
+    volumes:
+      - ./data:/data                   # base SQLite, pièces jointes, clés (sauvegardé chaque nuit)
+    ports:
+      - "10.42.20.40:8080:80"          # écoute uniquement sur l'IP du LXC ; HTTPS assuré par Caddy

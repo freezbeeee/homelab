@@ -1,0 +1,12 @@
+# LXC "glance" (Docker dans le conteneur). Adresses anonymisées.
+services:
+  glance:
+    image: glanceapp/glance
+    container_name: glance
+    restart: unless-stopped
+    env_file: .env                      # identifiants lus par glance.yml (ex. API AdGuard) : voir .env.example
+    volumes:
+      - ./config:/app/config            # contient glance.yml
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "10.42.20.50:8080:8080"
